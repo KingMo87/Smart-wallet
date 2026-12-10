@@ -4,9 +4,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.example.smartwallet.presentation.home.HomeScreen
 import com.example.smartwallet.presentation.p2p.P2PNavigation
 import com.example.smartwallet.presentation.receipts.ReceiptDetailScreen
@@ -19,7 +21,9 @@ object Destinations {
     const val RECEIPTS = "receipts/list"
     const val RECEIPT_DETAIL = "receipts/detail/{id}"
     const val RECEIPT_EDIT = "receipts/edit/{id?}"
-    const val P2P = "p2p/home"
+    const val P2P = "p2p/home?tab={tab}"
+
+    fun p2p(tab: String) = "p2p/home?tab=$tab"
 }
 
 @Composable
@@ -29,7 +33,8 @@ fun SmartWalletNavHost(navController: NavHostController = rememberNavController(
             HomeScreen(
                 onViewReceipts = { navController.navigate(Destinations.RECEIPTS) },
                 onAddReceipt = { navController.navigate("receipts/edit") },
-                onOpenP2P = { navController.navigate(Destinations.P2P) }
+                onSendMoney = { navController.navigate(Destinations.p2p("send")) },
+                onRequestMoney = { navController.navigate(Destinations.p2p("request")) }
             )
         }
         composable(Destinations.RECEIPTS) {
@@ -61,8 +66,20 @@ fun SmartWalletNavHost(navController: NavHostController = rememberNavController(
                 onDone = { navController.popBackStack() }
             )
         }
-        composable(Destinations.P2P) {
-            P2PNavigation(onBack = { navController.popBackStack() })
+        composable(
+            route = Destinations.P2P,
+            arguments = listOf(
+                navArgument("tab") {
+                    type = NavType.StringType
+                    defaultValue = "send"
+                }
+            )
+        ) { entry ->
+            val tab = entry.arguments?.getString("tab")
+            P2PNavigation(
+                onBack = { navController.popBackStack() },
+                initialTab = if (tab == "request") 1 else 0
+            )
         }
     }
 }

@@ -9,6 +9,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -21,25 +22,29 @@ class ReceiptListViewModel @Inject constructor(
 
     private val _uiState = MutableStateFlow(ReceiptListUiState())
     val uiState: StateFlow<ReceiptListUiState> = _uiState
+    private val searchQuery = MutableStateFlow("")
 
     init {
         viewModelScope.launch {
-            getReceiptsUseCase().collectLatest { receipts ->
-                _uiState.update { it.copy(isLoading = false, receipts = receipts, filteredReceipts = receipts) }
+            combine(getReceiptsUseCase(), searchQuery) { receipts, query ->
+                receipts to query
+            }.collectLatest { (receipts, query) ->
+                val filtered = if (query.isBlank()) receipts else searchReceiptsUseCase(query)
+                _uiState.update {
+                    it.copy(
+                        isLoading = false,
+                        searchQuery = query,
+                        receipts = receipts,
+                        filteredReceipts = filtered
+                    )
+                }
             }
         }
     }
 
     fun onSearch(query: String) {
         _uiState.update { it.copy(searchQuery = query) }
-        viewModelScope.launch {
-            if (query.isBlank()) {
-                _uiState.update { it.copy(filteredReceipts = it.receipts) }
-            } else {
-                val result = searchReceiptsUseCase(query)
-                _uiState.update { it.copy(filteredReceipts = result) }
-            }
-        }
+        searchQuery.value = query
     }
 }
 

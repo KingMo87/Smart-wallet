@@ -11,10 +11,14 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+import org.junit.Rule
 import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ReceiptListViewModelTest {
+    @get:Rule
+    val mainDispatcherRule = MainDispatcherRule()
+
     private val receiptsFlow = MutableStateFlow(listOf(sampleReceipt()))
     private val repository = object : ReceiptRepository {
         override fun observeReceipts(): Flow<List<Receipt>> = receiptsFlow
@@ -44,5 +48,15 @@ class ReceiptListViewModelTest {
         viewModel.onSearch("Cafe")
         val state = viewModel.uiState.value
         assertThat(state.filteredReceipts).hasSize(1)
+    }
+
+    @Test
+    fun activeSearchDropsReceiptsThatDisappear() = runTest {
+        val viewModel = ReceiptListViewModel(GetReceiptsUseCase(repository), SearchReceiptsUseCase(repository))
+        viewModel.onSearch("Cafe")
+        receiptsFlow.value = emptyList()
+        assertThat(viewModel.uiState.value.receipts).isEmpty()
+        assertThat(viewModel.uiState.value.filteredReceipts).isEmpty()
+        assertThat(viewModel.uiState.value.searchQuery).isEqualTo("Cafe")
     }
 }
