@@ -22,12 +22,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.smartwallet.domain.model.Transaction
+import com.example.smartwallet.domain.model.directionLabel
+import com.example.smartwallet.domain.money.Money
 
 @Composable
 fun HomeScreen(
     onViewReceipts: () -> Unit,
     onAddReceipt: () -> Unit,
-    onOpenP2P: () -> Unit,
+    onSendMoney: () -> Unit,
+    onRequestMoney: () -> Unit,
     viewModel: HomeViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsState()
@@ -55,7 +58,7 @@ fun HomeScreen(
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Button(modifier = Modifier.weight(1f), onClick = onAddReceipt) {
-                        Text("Scan / Add Receipt")
+                        Text("Add Receipt")
                     }
                     Button(modifier = Modifier.weight(1f), onClick = onViewReceipts) {
                         Text("View Receipts")
@@ -67,10 +70,10 @@ fun HomeScreen(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Button(modifier = Modifier.weight(1f), onClick = onOpenP2P) {
+                    Button(modifier = Modifier.weight(1f), onClick = onSendMoney) {
                         Text("Send Money")
                     }
-                    Button(modifier = Modifier.weight(1f), onClick = onOpenP2P) {
+                    Button(modifier = Modifier.weight(1f), onClick = onRequestMoney) {
                         Text("Request Money")
                     }
                 }
@@ -85,8 +88,11 @@ fun HomeScreen(
                     fontWeight = FontWeight.SemiBold
                 )
             }
+            if (state.recentTransactions.isEmpty()) {
+                item { Text("No transactions yet") }
+            }
             items(state.recentTransactions) { transaction ->
-                TransactionRow(transaction)
+                TransactionRow(transaction, state.user?.id)
             }
         }
     }
@@ -98,7 +104,7 @@ private fun WalletBalanceCard(balance: Double) {
         Column(modifier = Modifier.padding(24.dp)) {
             Text(text = "Wallet Balance", style = MaterialTheme.typography.titleMedium)
             Text(
-                text = "$" + String.format("%.2f", balance),
+                text = Money.formatUsd(balance),
                 style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.Bold
             )
@@ -111,11 +117,14 @@ private fun SpendingSummaryCard(total: Double, breakdown: Map<String, Double>) {
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(text = "This Month", style = MaterialTheme.typography.titleMedium)
-            Text(text = "$" + String.format("%.2f", total), style = MaterialTheme.typography.headlineSmall)
+            Text(text = Money.formatUsd(total), style = MaterialTheme.typography.headlineSmall)
+            if (breakdown.isEmpty()) {
+                Text("No spending recorded this month")
+            }
             breakdown.forEach { (category, amount) ->
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(category)
-                    Text("$" + String.format("%.2f", amount))
+                    Text(category.ifBlank { "Uncategorized" })
+                    Text(Money.formatUsd(amount))
                 }
             }
         }
@@ -123,7 +132,7 @@ private fun SpendingSummaryCard(total: Double, breakdown: Map<String, Double>) {
 }
 
 @Composable
-private fun TransactionRow(transaction: Transaction) {
+private fun TransactionRow(transaction: Transaction, currentUserId: String?) {
     Card(modifier = Modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier
@@ -133,9 +142,9 @@ private fun TransactionRow(transaction: Transaction) {
         ) {
             Column {
                 Text(transaction.description ?: "Transfer", fontWeight = FontWeight.SemiBold)
-                Text(transaction.status.name)
+                Text("${transaction.directionLabel(currentUserId)} · ${transaction.status.name}")
             }
-            Text("$" + String.format("%.2f", transaction.amount))
+            Text(Money.formatUsd(transaction.amount))
         }
     }
 }

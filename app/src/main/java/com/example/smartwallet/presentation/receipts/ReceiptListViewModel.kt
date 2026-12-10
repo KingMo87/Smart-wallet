@@ -6,6 +6,7 @@ import com.example.smartwallet.domain.model.Receipt
 import com.example.smartwallet.domain.usecase.GetReceiptsUseCase
 import com.example.smartwallet.domain.usecase.SearchReceiptsUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
@@ -22,17 +23,26 @@ class ReceiptListViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(ReceiptListUiState())
     val uiState: StateFlow<ReceiptListUiState> = _uiState
 
+    private var searchJob: Job? = null
+
     init {
         viewModelScope.launch {
             getReceiptsUseCase().collectLatest { receipts ->
-                _uiState.update { it.copy(isLoading = false, receipts = receipts, filteredReceipts = receipts) }
+                _uiState.update { state ->
+                    state.copy(
+                        isLoading = false,
+                        receipts = receipts,
+                        filteredReceipts = if (state.searchQuery.isBlank()) receipts else state.filteredReceipts
+                    )
+                }
             }
         }
     }
 
     fun onSearch(query: String) {
         _uiState.update { it.copy(searchQuery = query) }
-        viewModelScope.launch {
+        searchJob?.cancel()
+        searchJob = viewModelScope.launch {
             if (query.isBlank()) {
                 _uiState.update { it.copy(filteredReceipts = it.receipts) }
             } else {

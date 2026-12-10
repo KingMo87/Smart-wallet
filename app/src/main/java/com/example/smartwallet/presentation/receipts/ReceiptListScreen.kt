@@ -23,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.smartwallet.domain.model.Receipt
+import com.example.smartwallet.domain.money.Money
 
 @Composable
 fun ReceiptListScreen(
@@ -50,6 +51,12 @@ fun ReceiptListScreen(
                 CircularProgressIndicator()
             }
         } else {
+            if (state.filteredReceipts.isEmpty()) {
+                Text(
+                    if (state.searchQuery.isBlank()) "No receipts yet" else "No matching receipts",
+                    modifier = Modifier.padding(top = 12.dp)
+                )
+            }
             LazyColumn(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -68,7 +75,7 @@ private fun ReceiptRow(receipt: Receipt, onClick: () -> Unit) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text(receipt.merchantName, fontWeight = FontWeight.SemiBold)
-                Text("$" + String.format("%.2f", receipt.amount))
+                Text(Money.formatUsd(receipt.amount))
             }
             AssistChip(onClick = {}, label = { Text(receipt.category) }, enabled = false)
             Text(java.text.SimpleDateFormat("MMM dd, yyyy").format(java.util.Date(receipt.date)))

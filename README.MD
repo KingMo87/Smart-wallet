@@ -1,28 +1,39 @@
 # Smart Wallet
 
-A demo Android application built with Kotlin, Jetpack Compose, and Clean Architecture showcasing two primary experiences:
+A demo Android application built with Kotlin, Jetpack Compose, and Clean Architecture. It has two flows:
 
-- **Receipt Tracker** for capturing and managing purchase receipts.
-- **Peer-to-Peer (P2P) Payments** with a mock contacts list and fake API.
+- **Receipt Tracker** for recording purchase receipts on the device.
+- **Peer-to-Peer (P2P) Payments** against a mock contact list and an in-process fake API. Nothing is sent over the network.
 
-## Tech Stack
-- Jetpack Compose + Material 3 UI
-- Hilt for dependency injection
-- Room for local persistence
-- Retrofit/OkHttp abstractions with a fake API implementation
+This is not a production wallet. There is no account login, card issuing, or crypto seed.
+
+## Tech stack
+- Jetpack Compose + Material 3
+- Hilt
+- Room
 - Coroutines + Flow
-- Clean Architecture with dedicated domain/data/presentation layers
+- Clean Architecture (`data`, `domain`, `presentation`)
+- Retrofit and OkHttp are on the classpath, but the app does not construct an HTTP client
 
-## Project Structure
+## Setup
+- JDK 17 or 21
+- Android SDK Platform 36 and Build-Tools 34.0.0
+- Gradle 8.6, provided by the wrapper
+- Android Gradle Plugin 8.4.2, Kotlin 1.9.24, Compose compiler 1.5.14
+- `minSdk` 26, `targetSdk` 34, `compileSdk` 36
+
+```
+export ANDROID_HOME="$HOME/Android/Sdk"
+./gradlew :app:assembleDebug
+./gradlew :app:testDebugUnitTest
+```
+
+There is no instrumented test source set. Unit tests cover money math, payment validation, receipt validation, and the Room repositories (Robolectric).
+
+## Project structure
 ```
 app/
-  data/      // Room, repositories, fake API
-  domain/    // Models, repositories, use cases
-  presentation/ // Compose screens + view models
+  data/         Room, repositories, fake API
+  domain/       Models, money math, use cases
+  presentation/ Compose screens and view models
 ```
-
-## Running
-The repository ships with a simple `gradlew` wrapper script that delegates to a local Gradle installation. Use Android Studio Iguana or newer, sync the project, and run the `app` configuration on an emulator or device.
-
-## Testing
-Basic unit tests cover repository behaviors and the main view models. Execute `./gradlew test` (with Gradle 8.6+) to run them.

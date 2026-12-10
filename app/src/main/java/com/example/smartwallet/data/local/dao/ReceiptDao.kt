@@ -29,6 +29,9 @@ interface ReceiptDao {
     @Query("SELECT * FROM receipts WHERE category IN (:categories)")
     suspend fun getReceiptsByCategories(categories: List<String>): List<ReceiptEntity>
 
-    @Query("SELECT * FROM receipts WHERE merchantName LIKE '%' || :query || '%' OR notes LIKE '%' || :query || '%'")
+    @Query(
+        "SELECT * FROM receipts WHERE merchantName LIKE '%' || :query || '%' ESCAPE '\\' " +
+            "OR notes LIKE '%' || :query || '%' ESCAPE '\\' ORDER BY date DESC"
+    )
     suspend fun searchReceipts(query: String): List<ReceiptEntity>
 }

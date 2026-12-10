@@ -9,6 +9,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import com.example.smartwallet.domain.money.Money
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -47,8 +49,9 @@ fun ReceiptDetailScreen(
                 modifier = Modifier.fillMaxSize().padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
+                TextButton(onClick = onBack) { Text("Back") }
                 Text(receipt.merchantName, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                Text("Amount: $" + String.format("%.2f", receipt.amount))
+                Text("Amount: ${Money.formatUsd(receipt.amount)}")
                 Text("Category: ${receipt.category}")
                 Text("Date: " + java.text.SimpleDateFormat("MMM dd, yyyy").format(java.util.Date(receipt.date)))
                 Text("Payment: ${receipt.paymentMethod}")

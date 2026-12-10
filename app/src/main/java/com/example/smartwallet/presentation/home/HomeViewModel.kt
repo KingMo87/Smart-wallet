@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.smartwallet.domain.model.Transaction
 import com.example.smartwallet.domain.model.User
+import com.example.smartwallet.domain.money.Money
 import com.example.smartwallet.domain.usecase.GetReceiptsUseCase
 import com.example.smartwallet.domain.usecase.ObserveCurrentUserUseCase
 import com.example.smartwallet.domain.usecase.ObserveTransactionsUseCase
@@ -33,9 +34,9 @@ class HomeViewModel @Inject constructor(
                 observeTransactionsUseCase()
             ) { user, receipts, transactions ->
                 val currentMonth = receipts.filter { it.date >= monthStart() }
-                val totalSpent = currentMonth.sumOf { it.amount }
+                val totalSpent = Money.sum(currentMonth.map { it.amount })
                 val categoryBreakdown = currentMonth.groupBy { it.category }
-                    .mapValues { entry -> entry.value.sumOf { it.amount } }
+                    .mapValues { (_, items) -> Money.sum(items.map { it.amount }) }
                 HomeUiState(
                     isLoading = false,
                     user = user,
