@@ -175,7 +175,7 @@ class ScreenPreviewTest {
             P2PHomeScreen(onBack = {}, initialTab = 2, viewModel = p2pViewModel())
         }
         compose.onNodeWithText("Sent · $35.00").assertIsDisplayed()
-        compose.onNodeWithText("Received · $58.00").assertIsDisplayed()
+        compose.onNodeWithText("Requested · $58.00").assertIsDisplayed()
         save("p2p-history")
     }
 

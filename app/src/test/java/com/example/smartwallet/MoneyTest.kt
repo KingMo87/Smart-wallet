@@ -86,6 +86,9 @@ class MoneyTest {
         assertThat(Money.formatUsd(1650.0)).isEqualTo("$1650.00")
         assertThat(Money.formatUsd(-1.2)).isEqualTo("-$1.20")
         assertThat(Money.formatPlain(50)).isEqualTo("0.50")
+        val total = Money.sum(listOf(600_000.0, 600_000.0))
+        assertThat(Money.toCents(total)).isEqualTo(120_000_000L)
+        assertThat(Money.formatUsd(total)).isEqualTo("$1200000.00")
     }
 
     @Test
@@ -95,6 +98,8 @@ class MoneyTest {
         assertThat(sent.directionLabel("user_0")).isEqualTo("Sent")
         assertThat(received.directionLabel("user_0")).isEqualTo("Received")
         assertThat(sent.directionLabel(null)).isEqualTo("Transfer")
+        val requested = received.copy(status = TransactionStatus.PENDING)
+        assertThat(requested.directionLabel("user_0")).isEqualTo("Requested")
     }
 
     private fun sample(from: String, to: String) = Transaction(

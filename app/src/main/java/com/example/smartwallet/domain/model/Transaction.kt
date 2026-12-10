@@ -12,7 +12,10 @@ data class Transaction(
 )
 
 fun Transaction.directionLabel(currentUserId: String?): String = when {
-    currentUserId != null && fromUserId == currentUserId && toUserId != currentUserId -> "Sent"
-    currentUserId != null && toUserId == currentUserId && fromUserId != currentUserId -> "Received"
+    currentUserId == null -> "Transfer"
+    status == TransactionStatus.PENDING &&
+        (fromUserId == currentUserId || toUserId == currentUserId) -> "Requested"
+    fromUserId == currentUserId && toUserId != currentUserId -> "Sent"
+    toUserId == currentUserId && fromUserId != currentUserId -> "Received"
     else -> "Transfer"
 }

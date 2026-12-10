@@ -49,4 +49,14 @@ class ReceiptListViewModelTest {
         val state = viewModel.uiState.value
         assertThat(state.filteredReceipts).hasSize(1)
     }
+
+    @Test
+    fun activeSearchDropsReceiptsThatDisappear() = runTest {
+        val viewModel = ReceiptListViewModel(GetReceiptsUseCase(repository), SearchReceiptsUseCase(repository))
+        viewModel.onSearch("Cafe")
+        receiptsFlow.value = emptyList()
+        assertThat(viewModel.uiState.value.receipts).isEmpty()
+        assertThat(viewModel.uiState.value.filteredReceipts).isEmpty()
+        assertThat(viewModel.uiState.value.searchQuery).isEqualTo("Cafe")
+    }
 }

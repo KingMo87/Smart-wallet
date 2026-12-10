@@ -44,6 +44,9 @@ object Money {
         if (cents <= 0L) {
             throw IllegalArgumentException("Amount must be greater than zero")
         }
+        if (cents > MAX_CENTS) {
+            throw IllegalArgumentException("Amount is too large")
+        }
         return cents
     }
 
@@ -51,15 +54,11 @@ object Money {
         if (!amount.isFinite()) {
             throw IllegalArgumentException("Amount must be a finite number")
         }
-        val cents = try {
+        return try {
             BigDecimal.valueOf(amount).setScale(2, RoundingMode.HALF_UP).movePointRight(2).longValueExact()
         } catch (e: ArithmeticException) {
             throw IllegalArgumentException("Amount is too large")
         }
-        if (abs(cents) > MAX_CENTS) {
-            throw IllegalArgumentException("Amount is too large")
-        }
-        return cents
     }
 
     fun fromCents(cents: Long): Double = BigDecimal.valueOf(cents, 2).toDouble()

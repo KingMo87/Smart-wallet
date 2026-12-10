@@ -4,9 +4,11 @@ import com.example.smartwallet.data.local.dao.ReceiptDao
 import com.example.smartwallet.data.local.entity.ReceiptEntity
 import com.example.smartwallet.data.mapper.toDomain
 import com.example.smartwallet.data.mapper.toEntity
+import android.util.Log
 import com.example.smartwallet.domain.model.Receipt
 import com.example.smartwallet.domain.money.Money
 import com.example.smartwallet.domain.repository.ReceiptRepository
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -24,9 +26,20 @@ class ReceiptRepositoryImpl @Inject constructor(
 
     init {
         seedScope.launch {
-            if (receiptDao.observeReceipts().first().isEmpty()) {
-                val now = System.currentTimeMillis()
-                listOf(
+            try {
+                seedIfEmpty()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e(TAG, "Receipt seed failed", e)
+            }
+        }
+    }
+
+    private suspend fun seedIfEmpty() {
+        if (receiptDao.observeReceipts().first().isEmpty()) {
+            val now = System.currentTimeMillis()
+            listOf(
                     ReceiptEntity(
                         merchantName = "Whole Foods",
                         date = now,
@@ -51,9 +64,12 @@ class ReceiptRepositoryImpl @Inject constructor(
                         createdAt = now - 86_400_000,
                         updatedAt = now - 86_400_000
                     )
-                ).forEach { receiptDao.upsert(it) }
-            }
+            ).forEach { receiptDao.upsert(it) }
         }
+    }
+
+    companion object {
+        private const val TAG = "ReceiptRepository"
     }
     override fun observeReceipts(): Flow<List<Receipt>> =
         receiptDao.observeReceipts().map { entities -> entities.map { it.toDomain() } }
